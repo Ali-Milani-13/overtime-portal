@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. This is the only place the visual identity is defined.
+ * To change the brand, edit the --color-primary-* values.
+ */
+@theme {
+  --font-sans: "Source Sans 3 Variable", "Source Sans 3", "Segoe UI", sans-serif;
+
+  /* Meridian blue. Not the previous organisational green. */
+  --color-primary: #1f4e79;
+  --color-primary-50: #f3f6fa;
+  --color-primary-100: #e4ebf3;
+  --color-primary-200: #c5d4e6;
+  --color-primary-300: #98b4d1;
+  --color-primary-400: #5e8bb8;
+  --color-primary-500: #3a6fa0;
+  --color-primary-600: #1f4e79;
+  --color-primary-700: #1a4268;
+  --color-primary-800: #163754;
+  --color-primary-900: #122c44;
+  --color-primary-950: #0b1c2c;
+  --color-secondary: #1a4268;
+
+  /* Surfaces */
+  --color-canvas: #f4f6f8;
+  --color-ink: #102033; /* Sidebar and sign-in panel */
+  --color-ink-soft: #1a3348;
+
+  /* Cool greys. gray-400 is darker on purpose so it meets AA. */
+  --color-gray-50: #f7f9fb;
+  --color-gray-100: #eef2f6;
+  --color-gray-200: #e2e8ef;
+  --color-gray-300: #cfd7e0;
+  --color-gray-400: #6b7788;
+  --color-gray-500: #556072;
+  --color-gray-600: #434e60;
+  --color-gray-700: #323c4c;
+  --color-gray-800: #212a38;
+  --color-gray-900: #131a26;
+  --color-gray-950: #0a0f18;
+
+  /* Radii: slightly tighter, more formal */
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.125rem;
+
+  /* Fine, cool shadows */
+  --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  --shadow-sm: 0 1px 2px 0 rgb(16 24 40 / 0.06), 0 1px 3px 0 rgb(16 24 40 / 0.08);
+  --shadow-md: 0 4px 8px -2px rgb(16 24 40 / 0.08), 0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 12px 16px -4px rgb(16 24 40 / 0.1), 0 4px 6px -2px rgb(16 24 40 / 0.05);
+  --shadow-xl: 0 20px 24px -4px rgb(16 24 40 / 0.12), 0 8px 8px -4px rgb(16 24 40 / 0.05);
+  --shadow-2xl: 0 24px 48px -12px rgb(16 24 40 / 0.22);
+
+  /* Weights: heavy cuts look harsh at small sizes */
+  --font-weight-bold: 650;
+  --font-weight-black: 750;
+
+  /* Line heights for Latin text */
+  --text-xs--line-height: 1.45;
+  --text-sm--line-height: 1.5;
+  --text-base--line-height: 1.55;
+  --text-lg--line-height: 1.45;
+  --text-xl--line-height: 1.6;
+  --text-2xl--line-height: 1.5;
+  --text-3xl--line-height: 1.4;
+
+  /* Motion only in response to a user action */
+  --animate-fade-in: fade-in 0.16s ease-out;
+  --animate-pop-in: pop-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-drawer-in: drawer-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-toast-in: toast-in 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes drawer-in {
+    from { transform: translateX(-100%); }
+    to { transform: none; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-gray-800);
+  }
+
+  ::selection {
+    background: var(--color-primary-200);
+    color: var(--color-primary-950);
+  }
+
+  ::placeholder {
+    color: var(--color-gray-400);
+    opacity: 1;
+  }
+
+  /* Default focus ring for interactive elements */
+  :focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+
+  /* Raw fields (pages that do not use the field components) get the same focus */
+  :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 22%, transparent);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-primary);
+    width: 1rem;
+    height: 1rem;
+    cursor: pointer;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gray-300) transparent;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Calendar (react-multi-date-picker), tinted to the brand */
+.rmdp-wrapper {
+  border: 1px solid var(--color-gray-200);
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow-lg);
+  font-family: inherit;
+}
+.rmdp-wrapper .rmdp-week-day {
+  color: var(--color-gray-500);
+  font-weight: 600;
+}
+.rmdp-wrapper .rmdp-header-values {
+  color: var(--color-gray-800);
+  font-weight: 600;
+}
+.rmdp-wrapper .rmdp-arrow {
+  border-color: var(--color-gray-500);
+}
+.rmdp-wrapper .rmdp-arrow-container:hover {
+  background-color: var(--color-primary);
+  box-shadow: none;
+}
+.rmdp-wrapper .rmdp-arrow-container:hover .rmdp-arrow {
+  border-color: #fff;
+}
+.rmdp-wrapper .rmdp-day.rmdp-today span {
+  background-color: var(--color-primary-100);
+  color: var(--color-primary-800);
+}
+.rmdp-wrapper .rmdp-day.rmdp-selected span:not(.highlight) {
+  background-color: var(--color-primary);
+  color: #fff;
+  box-shadow: none;
+}
+.rmdp-wrapper .rmdp-day:not(.rmdp-day-hidden):not(.rmdp-disabled):not(.rmdp-selected) span:hover {
+  background-color: var(--color-primary-100);
+  color: var(--color-primary-900);
+  opacity: 1;
+}
+.rmdp-wrapper .rmdp-ym .rmdp-day.rmdp-selected span {
+  background-color: var(--color-primary);
+}
+
+/* Print */
+@media print {
+  .print-hide,
+  aside,
+  nav {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .overtime-overview-print {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    color: #111827 !important;
+  }
+
+  .overtime-overview-print section {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  .overtime-overview-print table {
+    font-size: 9pt !important;
+  }
+
+  .overtime-overview-print thead {
+    display: table-header-group;
+  }
+
+  .overtime-overview-print tr {
+    break-inside: avoid;
+  }
+
+  .overtime-overview-people-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .overtime-overview-print thead {
+    position: static !important;
+  }
+
+  .overtime-overview-print button {
+    box-shadow: none !important;
+  }
+}
+
+@media print {
+ @page { size: A4 landscape; margin: 10mm; }
+ .overtime-overview-print table { min-width: 0 !important; width:100% !important; table-layout:fixed; border-collapse:collapse; }
+ .overtime-overview-print th, .overtime-overview-print td { white-space:normal !important; overflow-wrap:anywhere; padding:4px !important; font-size:8pt; }
+ .overtime-overview-print thead { display:table-header-group; }
+ .overtime-overview-print tr { break-inside:avoid; }
+ .overtime-overview-print .overflow-x-auto { overflow:visible !important; }
+}
