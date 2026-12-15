@@ -8,13 +8,23 @@ import Icon from "@/components/ui/icon";
 import AuthSteps from "@/components/auth/auth-steps";
 import { useAuth } from "@/context/auth-context";
 import { api } from "@/libs/api/services";
+import { mapBackendRoleToAppRole } from "@/libs/api/backend";
 import { useI18n } from "@/context/language-context";
 import { roleHome } from "@/libs/enums/role.enum";
+
+const DEMO_PASSWORD = "DemoUser!234";
+
+const DEMO_ROLES = [
+  { id: "employee", userName: "demo.employee01", label: "auth.demoEmployee", hint: "auth.demoEmployeeHint" },
+  { id: "manager", userName: "demo.manager01", label: "auth.demoManager", hint: "auth.demoManagerHint" },
+  { id: "hr", userName: "demo.hr.manager", label: "auth.demoHr", hint: "auth.demoHrHint" },
+  { id: "finance", userName: "demo.finance", label: "auth.demoFinance", hint: "auth.demoFinanceHint" },
+] as const;
 
 export default function LoginPage() {
   const { t } = useI18n();
   const router = useRouter();
-  const { role, isAuthLoaded } = useAuth();
+  const { login, role, isAuthLoaded } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -34,6 +44,39 @@ export default function LoginPage() {
   useEffect(() => {
     if (isAuthLoaded && role) router.replace(roleHome[role]);
   }, [isAuthLoaded, role, router]);
+
+  async function exploreAs(userName: string) {
+    if (loginInProgress.current) return;
+    setError("");
+    loginInProgress.current = true;
+    setLoading(true);
+    sessionStorage.removeItem("pending_login_user_id");
+    sessionStorage.removeItem("pending_login_code");
+    try {
+      const response = await api.auth.login(userName, DEMO_PASSWORD);
+      if (!response?.userId || !response.verificationCode) {
+        throw new Error("The demo account could not be opened.");
+      }
+      const verified = await api.auth.verifyOtp(response.userId, response.verificationCode);
+      const appRole = mapBackendRoleToAppRole(verified.role);
+      if (!appRole) throw new Error("This account's role is not supported.");
+      login(
+        {
+          id: verified.userId,
+          username: verified.userName,
+          role: appRole,
+          backendRole: verified.role,
+          thirdDepartmentId: verified.thirdDepartmentId ?? null,
+        },
+        verified.token
+      );
+      window.location.replace(roleHome[appRole]);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not open the demo role.");
+      loginInProgress.current = false;
+      setLoading(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -146,7 +189,26 @@ export default function LoginPage() {
         </MainButton>
       </form>
 
-      <p className="mt-8 text-center text-xs leading-6 text-gray-500">
+      <div className="mt-8 border-t border-gray-200 pt-6">
+        <p className="text-sm font-semibold text-gray-900">{t("auth.demoTitle")}</p>
+        <p className="mt-1 text-xs leading-5 text-gray-500">{t("auth.demoLead")}</p>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          {DEMO_ROLES.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              disabled={loading}
+              onClick={() => { void exploreAs(entry.userName); }}
+              className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-primary-300 hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span className="block text-sm font-semibold text-gray-900">{t(entry.label)}</span>
+              <span className="mt-0.5 block text-xs text-gray-500">{t(entry.hint)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p className="mt-6 text-center text-xs leading-6 text-gray-500">
         {t("auth.needAccount")}
       </p>
     </div>
