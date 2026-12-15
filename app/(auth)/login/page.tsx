@@ -15,6 +15,7 @@ import { roleHome } from "@/libs/enums/role.enum";
 const DEMO_PASSWORD = "DemoUser!234";
 
 const DEMO_ROLES = [
+  { id: "statistics", userName: "demo.statistics", label: "auth.demoStatistics", hint: "auth.demoStatisticsHint" },
   { id: "employee", userName: "demo.employee01", label: "auth.demoEmployee", hint: "auth.demoEmployeeHint" },
   { id: "manager", userName: "demo.manager01", label: "auth.demoManager", hint: "auth.demoManagerHint" },
   { id: "hr", userName: "demo.hr.manager", label: "auth.demoHr", hint: "auth.demoHrHint" },
@@ -199,7 +200,7 @@ export default function LoginPage() {
               type="button"
               disabled={loading}
               onClick={() => { void exploreAs(entry.userName); }}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-primary-300 hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-primary-300 hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-60 ${entry.id === "statistics" ? "col-span-2" : ""}`}
             >
               <span className="block text-sm font-semibold text-gray-900">{t(entry.label)}</span>
               <span className="mt-0.5 block text-xs text-gray-500">{t(entry.hint)}</span>
