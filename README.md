@@ -7,7 +7,7 @@ The frontend is a Next.js application. It talks to an ASP.NET Core API, which st
 ## Architecture
 
 The browser never calls the API directly. It calls same-origin `/api` paths, and Next.js rewrites those to the backend. That keeps the API origin in one server-side variable and avoids CORS.
-
+ 
 ```mermaid
 flowchart LR
     Browser["Browser"]
