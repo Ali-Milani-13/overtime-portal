@@ -6,7 +6,7 @@ import StatCard from "@/components/ui/stat-card";
 import PageHeader from "@/components/page-header";
 import LinkButton from "@/components/linkButton";
 import Icon from "@/components/ui/icon";
-import DistributionBar from "@/components/ui/distribution-bar";
+import { DonutChart, ColumnChart, RankChart } from "@/components/ui/charts";
 import PersonnelDrilldown from "./personnel-drilldown";
 import DataTable, { type Column } from "@/components/data-table";
 import ExcelExportButton from "@/components/ui/excel-export-button";
@@ -28,8 +28,6 @@ const AGE_BRACKETS = [
   { label: "40 to 49", min: 40, max: 49 },
   { label: "50 and over", min: 50, max: 200 },
 ];
-
-const BAR_TONES = ["bg-primary", "bg-emerald-500", "bg-amber-500", "bg-sky-500", "bg-red-500", "bg-violet-500"];
 
 export default function StatisticsDashboard() {
   const toast = useToast();
@@ -170,77 +168,34 @@ export default function StatisticsDashboard() {
             />
           </div>
 
-          <div className="grid gap-8 lg:grid-cols-2">
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="mb-5 text-sm font-black text-gray-800">Gender</h2>
-              <div className="flex flex-col gap-4">
-                {genderRows.map((row) => (
-                  <DistributionBar key={row.label} label={row.label} count={row.count} total={total} tone="bg-primary"
-                    ariaLabel={`Show employees, gender ${row.label}`} onClick={() => setSelectedList({ title: `Gender: ${row.label}`, employees: row.employees })} />
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="mb-5 text-sm font-black text-gray-800">Marital status</h2>
-              <div className="flex flex-col gap-4">
-                {maritalRows.map((row) => (
-                  <DistributionBar key={row.label} label={row.label} count={row.count} total={total} tone="bg-emerald-500"
-                    ariaLabel={`Show employees, marital status ${row.label}`} onClick={() => setSelectedList({ title: `Marital status: ${row.label}`, employees: row.employees })} />
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="mb-5 text-sm font-black text-gray-800">Education</h2>
-              <div className="flex flex-col gap-4">
-                {educationRows.map((row, index) => (
-                  <DistributionBar
-                    key={`${row.label}-${index}`}
-                    label={row.label}
-                    count={row.count}
-                    total={total}
-                    tone={BAR_TONES[index % BAR_TONES.length]}
-                    ariaLabel={`Show employees, education ${row.label}`}
-                    onClick={() => setSelectedList({ title: `Education: ${row.label}`, employees: row.employees })}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="mb-5 text-sm font-black text-gray-800">Age groups</h2>
-              <div className="flex flex-col gap-4">
-                {ageRows.map((row) => (
-                  <DistributionBar key={row.label} label={row.label} count={row.count} total={total} tone="bg-amber-500"
-                    ariaLabel={`Show employees, age ${row.label}`} onClick={() => setSelectedList({ title: `Age group: ${row.label}`, employees: row.employees })} />
-                ))}
-              </div>
-            </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <DonutChart
+              title="Gender"
+              points={genderRows}
+              onSelect={(point) => setSelectedList({ title: `Gender: ${point.label}`, employees: genderRows.find((row) => row.label === point.label)?.employees ?? [] })}
+            />
+            <DonutChart
+              title="Marital status"
+              points={maritalRows}
+              onSelect={(point) => setSelectedList({ title: `Marital status: ${point.label}`, employees: maritalRows.find((row) => row.label === point.label)?.employees ?? [] })}
+            />
+            <ColumnChart
+              title="Age groups"
+              points={ageRows}
+              onSelect={(point) => setSelectedList({ title: `Age group: ${point.label}`, employees: ageRows.find((row) => row.label === point.label)?.employees ?? [] })}
+            />
+            <RankChart
+              title="Education"
+              points={educationRows}
+              onSelect={(point) => setSelectedList({ title: `Education: ${point.label}`, employees: educationRows.find((row) => row.label === point.label)?.employees ?? [] })}
+            />
           </div>
 
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-5 text-sm font-black text-gray-800">
-              Employees by unit (top 10)
-            </h2>
-            {departmentRows.length === 0 ? (
-              <p className="py-6 text-center text-sm text-gray-400">Nothing to show.</p>
-            ) : (
-              <div className="flex flex-col gap-4">
-                {departmentRows.map((row, index) => (
-                  <DistributionBar
-                    key={row.label}
-                    label={row.label}
-                    count={row.count}
-                    total={total}
-                    tone={index % 2 === 0 ? "bg-primary" : "bg-sky-500"}
-                    ariaLabel={`Show employees in unit ${row.label}`}
-                    onClick={() => setSelectedList({ title: `Unit: ${row.label}`, employees: row.employees })}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+          <RankChart
+            title="Employees by unit"
+            points={departmentRows}
+            onSelect={(point) => setSelectedList({ title: `Unit: ${point.label}`, employees: departmentRows.find((row) => row.label === point.label)?.employees ?? [] })}
+          />
         </>
       )}
       <Modal open={showDepartments && selectedList === null} onClose={() => setShowDepartments(false)} title="Units with employees" size="lg"
